@@ -1,340 +1,269 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-  <title>El Chico del Libro de Historia — Para Paola Vega</title>
-  <meta name="description" content="Una historia sin título. Un libro para Paola Vega. 21 de Marzo, Día de las Flores Amarillas.">
-  <link rel="icon" href="src/img/flowers.png" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/css/main.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>CONTINUARÁ...</title>
+<style>
+    :root {
+        --black: #000000;
+        --white: #f5f5f2;
+        --silver: rgba(255, 255, 255, 0.92);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--black);
+    }
+
+    body {
+        position: relative;
+        display: grid;
+        place-items: center;
+        color: var(--white);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    #stars {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        opacity: 0;
+        transition: opacity 2200ms ease;
+        background:
+            radial-gradient(ellipse at center, rgba(12, 14, 22, 0.18) 0%, rgba(0, 0, 0, 0.92) 65%, #000000 100%);
+    }
+
+    body.stars-visible #stars {
+        opacity: 1;
+    }
+
+    .title {
+        position: relative;
+        z-index: 1;
+        padding: 0 6vw;
+        text-align: center;
+        font-family: "Georgia", "Times New Roman", serif;
+        font-size: clamp(2.4rem, 8vw, 6.4rem);
+        font-weight: 400;
+        letter-spacing: 0.38em;
+        line-height: 1;
+        text-transform: uppercase;
+        color: var(--silver);
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.07));
+        transition:
+            opacity 2400ms ease,
+            transform 2400ms ease,
+            filter 2400ms ease;
+        will-change: opacity, transform;
+        user-select: none;
+        pointer-events: none;
+        text-shadow:
+            0 0 1px rgba(255, 255, 255, 0.85),
+            0 0 12px rgba(255, 255, 255, 0.06);
+    }
+
+    .title.visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.09));
+    }
+
+    @media (max-width: 640px) {
+        .title {
+            letter-spacing: 0.28em;
+            font-size: clamp(2rem, 12vw, 4rem);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #stars,
+        .title {
+            transition: none;
+        }
+    }
+</style>
 </head>
-<body class="not-loaded">
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="title" class="title">CONTINUARÁ...</div>
 
-  <!-- Background audio (plays on first interaction) -->
-  <audio id="mySong" src="src/audio/song.mp3" loop preload="auto"></audio>
+<script>
+(function () {
+    const canvas = document.getElementById('stars');
+    const context = canvas.getContext('2d', { alpha: false });
+    const title = document.getElementById('title');
+    const body = document.body;
 
-  <!-- Ambient background: night sky + stars -->
-  <div class="night" id="starField"></div>
+    const audio = new Audio();
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.muted = true;
+    audio.volume = 0.45;
+    audio.playsInline = true;
 
-  <!-- Ambient background: flowers at the bottom -->
-  <div class="flowers" aria-hidden="true">
-    <div class="flowers__glass"></div>
-    <div class="flowers__grass">
-      <div class="flower"><div class="flower__leafs"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div></div><div class="flower__glass"></div></div>
-      <div class="flower flower--2"><div class="flower__leafs"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div></div><div class="flower__glass"></div></div>
-      <div class="flower flower--3"><div class="flower__leafs"><div class="flower__leaf flower__leaf--1"></div><div class="flower__leaf flower__leaf--2"></div><div class="flower__leaf flower__leaf--3"></div><div class="flower__leaf flower__leaf--4"></div></div><div class="flower__glass"></div></div>
-      <!-- Extra grass blades -->
-      <div class="flower__grass__leaf flower__grass__leaf--1"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--2"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--3"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--4"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--5"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--6"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--7"></div>
-      <div class="flower__grass__leaf flower__grass__leaf--8"></div>
-    </div>
-  </div>
+    // Compatible con el nombre esperado y con el archivo realmente presente en la carpeta.
+    audio.innerHTML = [
+        '<source src="suspense.mp3" type="audio/mpeg">',
+        '<source src="suspenso.mp3" type="audio/mpeg">'
+    ].join('');
+    document.body.appendChild(audio);
 
-  <div class="vignette"></div>
+    // Generación de estrellas con capas de profundidad para un espacio más creíble.
+    const stars = [];
+    const layers = [
+        { count: 220, size: [0.4, 0.9], alpha: [0.35, 0.6], speed: [0.4, 0.9], blur: 0 },
+        { count: 170, size: [0.9, 1.6], alpha: [0.5, 0.9], speed: [0.25, 0.65], blur: 0.2 },
+        { count: 85, size: [1.4, 2.4], alpha: [0.7, 1], speed: [0.12, 0.4], blur: 0.35 }
+    ];
 
-  <!-- ══════════════════════════════
-       THE BOOK SCENE
-  ══════════════════════════════ -->
-  <div class="book-scene" id="bookScene">
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    const startedAt = performance.now();
+    const starsVisibleAt = startedAt + 2000;
+    const titleVisibleAt = startedAt + 4000;
 
-    <!-- Tap hint -->
-    <div class="tap-hint" id="tapHint">
-      <div class="tap-hint__icon">☞</div>
-      <p>Toca una vez para abrir el libro</p>
-    </div>
+    function randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+    }
 
-    <!-- Outer container handles the 3D tilt of the entire book -->
-    <div class="book" id="book">
-      <!-- flipBook container used by page-flip.js -->
-      <div id="flipBook">
-        
-        <!-- P0: Front Cover Outside -->
-        <div class="page page-cover page-cover-top" data-density="hard">
-          <div class="page-content book__cover">
-            <div class="cover__cloth"></div>
-            <!-- Corners -->
-            <div class="cover__corner cover__corner--tl"></div>
-            <div class="cover__corner cover__corner--tr"></div>
-            <div class="cover__corner cover__corner--bl"></div>
-            <div class="cover__corner cover__corner--br"></div>
-            <div class="cover__frame"></div>
-            <!-- Star graphic -->
-            <div class="cover__star">
-              <svg viewBox="0 0 80 80" class="cover__star-svg">
-                <circle cx="40" cy="40" r="4" fill="#f5c842" opacity="0.9"/>
-                <line x1="40" y1="0" x2="40" y2="10" stroke="#f5c842" stroke-width="0.8" opacity="0.5"/>
-                <line x1="40" y1="70" x2="40" y2="80" stroke="#f5c842" stroke-width="0.8" opacity="0.5"/>
-                <line x1="0" y1="40" x2="10" y2="40" stroke="#f5c842" stroke-width="0.8" opacity="0.5"/>
-                <line x1="70" y1="40" x2="80" y2="40" stroke="#f5c842" stroke-width="0.8" opacity="0.5"/>
-                <line x1="12" y1="12" x2="18" y2="18" stroke="#f5c842" stroke-width="0.5" opacity="0.3"/>
-                <line x1="68" y1="12" x2="62" y2="18" stroke="#f5c842" stroke-width="0.5" opacity="0.3"/>
-                <line x1="12" y1="68" x2="18" y2="62" stroke="#f5c842" stroke-width="0.5" opacity="0.3"/>
-                <line x1="68" y1="68" x2="62" y2="62" stroke="#f5c842" stroke-width="0.5" opacity="0.3"/>
-              </svg>
-              <p class="cover__star-name">α Lyrae · Vega</p>
-            </div>
-            <!-- Title -->
-            <div class="cover__title-block">
-              <p class="cover__series">Una historia sin título · I</p>
-              <h1 class="cover__title">El Chico<br><em>del Libro<br>de Historia</em></h1>
-              <div class="cover__divider">
-                <span>✦</span><span>────</span><span>✦</span>
-              </div>
-              <p class="cover__author">Para Paola Vega</p>
-            </div>
-            <!-- Footer -->
-            <div class="cover__footer">
-              <p class="cover__published">21 de Marzo · Día de las Flores Amarillas</p>
-            </div>
-            <div class="book__spine-line"></div>
-          </div>
-        </div>
+    function buildStars() {
+        stars.length = 0;
 
-        <!-- P1: Front Cover Inside (Endpaper) -->
-        <div class="page page-cover page-cover-top" data-density="hard">
-          <div class="page-content endpaper">
-            <div class="endpaper__pattern"></div>
-            <div class="endpaper__label">
-              <p>Este libro pertenece a</p>
-              <p class="endpaper__name">Paola Vega</p>
-              <p class="endpaper__subtitle">La quinta estrella más brillante del cielo</p>
-            </div>
-          </div>
-        </div>
+        for (let layerIndex = 0; layerIndex < layers.length; layerIndex += 1) {
+            const layer = layers[layerIndex];
+            for (let i = 0; i < layer.count; i += 1) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: randomBetween(layer.size[0], layer.size[1]) * dpr,
+                    baseAlpha: randomBetween(layer.alpha[0], layer.alpha[1]),
+                    twinkleSpeed: randomBetween(layer.speed[0], layer.speed[1]),
+                    twinklePhase: Math.random() * Math.PI * 2,
+                    driftX: randomBetween(-0.003, 0.003) * (layerIndex + 1),
+                    driftY: randomBetween(-0.002, 0.002) * (layerIndex + 1),
+                    blur: layer.blur
+                });
+            }
+        }
+    }
 
-        <!-- P2: Prólogo -->
-        <div class="page">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Prólogo</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">Lo que no se olvida</h2>
-            <div class="page__text">
-              <p>Hay preguntas que nunca se hacen en voz alta.</p>
-              <p>Se quedan suspendidas en el aire, entre dos personas que se cruzan en un pasillo, o en una escalera, o en cualquiera de esos espacios intermedios donde el destino opera sin anunciarse. Se quedan ahí, flotando, y nadie las recoge. Y sin embargo, años después, cuando uno intenta reconstruir cómo empezó todo, siempre regresa al mismo momento. Al mismo instante exacto en que pudo haber dicho algo diferente, o no haber dicho nada, o haber seguido subiendo sin detenerse.</p>
-              <p>Él siempre regresaba a las escaleras.</p>
-              <p>No porque fueran especiales. No lo eran. Eran las escaleras de un colegio, anchas y desgastadas por años de pasos apresurados, con esa luz particular de las mañanas de invierno que entra oblicua por las ventanas y convierte el polvo en algo casi hermoso. Las mismas escaleras que cientos de estudiantes subían y bajaban cada día sin pensar en nada más que en llegar al aula antes de que sonara el timbre.</p>
-              <p>Pero él sí pensó.</p>
-              <p>Y eso lo cambió todo.</p>
-            </div>
-            <div class="page__number">I</div>
-          </div>
-        </div>
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildStars();
+    }
 
-        <!-- P3: Capítulo I -->
-        <div class="page">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Capítulo I</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">El encuentro en las escaleras</h2>
-            <div class="page__text">
-              <p>Ella bajaba.</p>
-              <p>Él subía.</p>
-              <p>Eso es lo primero que hay que entender: que se movían en direcciones opuestas. Que si cualquiera de los dos hubiera salido treinta segundos antes de clase, o hubiera demorado un momento buscando algo en el bolsillo, o hubiera tomado la otra escalera, la del ala norte que nadie usaba porque quedaba lejos de la cafetería, no se habrían cruzado. Al menos no ese día. Al menos no en ese instante preciso donde él la vio bajar y decidió —sin saber por qué, sin tener ningún plan— detenerse.</p>
-              <p>Iba acompañada.</p>
-              <p>Él también.</p>
-              <p>Eso añade otra capa al asunto, porque las cosas que se dicen cuando uno va acompañado tienen un peso diferente a las que se dicen en privado. Hay testigos. Hay una audiencia involuntaria que modifica el tono, la velocidad, la elección de palabras. Hay alguien al lado que no sabe que está presenciando el primer capítulo de algo.</p>
-              <p class="page__italic">—¿Hola, talvez tienes un libro de historia?</p>
-              <p>Eso fue todo. Seis palabras. Sin preámbulo, sin contexto, sin la cadena lógica que normalmente precede a una petición de ese tipo entre dos personas que no se conocen del todo bien. Solo la pregunta, lanzada al aire de la escalera con una naturalidad que él mismo no podía explicarse después.</p>
-              <p>Ella lo miró.</p>
-              <p>Hay miradas que duran un segundo y contienen más información que una conversación de tres horas. Esta fue de ese tipo. Él lo supo en el momento, aunque no habría podido articular exactamente qué era lo que veía en ese instante. No era sorpresa. No era molestia. Era algo más parecido a la calibración: el gesto de alguien que está midiendo algo antes de responder.</p>
-              <p class="page__italic">—No tengo —dijo ella—. Pero lo consigo.</p>
-              <p>Y siguió bajando.</p>
-            </div>
-            <div class="page__number">II</div>
-          </div>
-        </div>
+    function wrapCoordinate(value, limit) {
+        if (value < 0) return value + limit;
+        if (value > limit) return value - limit;
+        return value;
+    }
 
-        <!-- P4: Capítulo II -->
-        <div class="page">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Capítulo II</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">El mensaje que solo uno podía leer</h2>
-            <div class="page__text">
-              <p>El tiempo en los colegios tiene una textura particular.</p>
-              <p>No fluye de manera uniforme, como el tiempo adulto. Se comprime y se dilata según leyes propias: una hora de matemáticas puede sentirse como un día entero, mientras que un recreo de veinte minutos desaparece como humo. Las semanas entre un evento y otro pueden volverse eternas o irrelevantes, dependiendo de qué tan importante sea lo que uno está esperando.</p>
-              <p>Él esperó.</p>
-              <p>No lo habría admitido ante nadie —ni siquiera ante sí mismo, en esos momentos de honestidad incómoda que uno tiene a esa edad justo antes de dormirse— pero esperó. Pasó por las escaleras con una frecuencia que no era del todo casual. Prestó atención a los horarios de una manera que habría sido difícil de justificar racionalmente.</p>
-              <p>Después lo recordaría con una mezcla de vergüenza y ternura: la forma en que el cerebro adolescente construye sistemas de vigilancia sofisticados y los disfraza de coincidencia.</p>
-              <p>El libro llegó.</p>
-              <p>No recuerda exactamente cuándo. Los detalles precisos se borran con los años, pero lo esencial permanece: en algún momento, ella cumplió. El libro apareció. Y con él, algo más.</p>
-              <p>Un mensaje.</p>
-              <p>No era un mensaje obvio. No estaba firmado ni fechado ni redactado con la claridad de alguien que quiere asegurarse de ser entendido. Era exactamente lo contrario: estaba escrito para que solo una persona específica pudiera reconocerlo. Para que, si caía en manos equivocadas, pareciera inocuo, irrelevante, quizás un error.</p>
-              <p>Pero él lo vio.</p>
-              <p>Y supo que era para él.</p>
-              <p>Esa es la naturaleza de ciertos mensajes: no funcionan como transmisiones de radio, que cualquiera puede captar si sintoniza la frecuencia correcta. Funcionan como llaves cortadas a medida para una cerradura específica. O las tienes o no las tienes. No hay término medio.</p>
-              <p>Él tenía la llave.</p>
-            </div>
-            <div class="page__number">III</div>
-          </div>
-        </div>
+    function drawBackground() {
+        const gradient = context.createRadialGradient(
+            width * 0.5,
+            height * 0.42,
+            0,
+            width * 0.5,
+            height * 0.5,
+            Math.max(width, height) * 0.85
+        );
 
-        <!-- P5: Capítulo III -->
-        <div class="page">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Capítulo III</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">Tercero y Segundo · Las aulas contiguas</h2>
-            <div class="page__text">
-              <p>El colegio tenía una geografía emocional que ningún mapa oficial registraba.</p>
-              <p>Los mapas oficiales mostraban aulas numeradas, pasillos con nombres de próceres, canchas y laboratorios. Pero la geografía real —la que importaba, la que los estudiantes llevaban grabada con una precisión casi topográfica— era completamente diferente. Incluía los lugares donde siempre pasaba algo, y los lugares donde nunca pasaba nada. Los puntos de cruce entre grupos que normalmente no se mezclaban. Las escaleras.</p>
-              <p>Ella estaba en tercero de bachillerato.</p>
-              <p>Él, en segundo.</p>
-              <p>Un año de diferencia. En términos del calendario, una cosa trivial. En términos de la jerarquía colegial, que tiene sus propias reglas no escritas y sus propias distancias sociales, era exactamente suficiente para que el encuentro en las escaleras tuviera ese matiz particular. Suficiente para que preguntar por un libro no fuera del todo normal, y sin embargo no fuera del todo imposible.</p>
-              <p>Estaban en aulas contiguas.</p>
-              <p>Eso significa que compartían una pared. Que el sonido amortiguado de una clase podía filtrarse hacia la otra. Que los pasillos entre una y otra eran los mismos, y que los horarios se alineaban con la frecuencia suficiente para que los cruces fueran posibles sin ser obligatorios.</p>
-              <p class="page__italic">Posibles sin ser obligatorios.</p>
-              <p>Esa es la fórmula exacta de las cosas que ocurren por elección, no por azar.</p>
-            </div>
-            <div class="page__number">IV</div>
-          </div>
-        </div>
+        gradient.addColorStop(0, '#05070d');
+        gradient.addColorStop(0.45, '#020309');
+        gradient.addColorStop(1, '#000000');
 
-        <!-- P6: Capítulo IV -->
-        <div class="page page--special">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Capítulo IV</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">El año que se acaba · La quinta estrella</h2>
-            <div class="page__star-illustration">
-              <svg viewBox="0 0 200 120" class="page__star-svg">
-                <defs>
-                  <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#f5c842" stop-opacity="0.4"/>
-                    <stop offset="100%" stop-color="#f5c842" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-                <circle cx="100" cy="60" r="60" fill="url(#glowGrad)"/>
-                <polygon points="100,5 110,48 155,48 116,68 126,110 100,85 74,110 84,68 45,48 90,48" fill="rgba(245,200,66,0.2)" stroke="#f5c842" stroke-width="1.5"/>
-                <circle cx="100" cy="60" r="4" fill="#f5c842"/>
-              </svg>
-            </div>
-            <div class="page__text" style="font-size: 0.8rem; gap: 0.4rem;">
-              <p>Hay un momento en el año escolar que solo quienes lo han vivido pueden describir con precisión.</p>
-              <p>No es la graduación en sí, con su pompa y sus fotografías y sus discursos sobre el futuro. Es el momento anterior. Las semanas, los días, a veces solo las horas antes de que tercero de bachillerato desaparezca para siempre como grupo. El momento en que todo el mundo sabe que lo que viene después será diferente, y que diferente en este caso significa definitivo.</p>
-              <p>Ella lo sabía.</p>
-              <p>Y antes de irse, dejó el mensaje.</p>
-              <p>Aquí es donde la historia se complica de la manera en que las buenas historias siempre se complican: en el detalle. El mensaje no estaba dirigido a nadie en particular. O más bien, estaba dirigido a todos y a nadie, que es la única manera de dirigirle algo a una persona específica cuando no se puede simplemente decírselo en voz alta.</p>
-              <p>Solo el chico que había pedido un libro sabía que era para él.</p>
-              <p>Esa es una forma de inteligencia que no se enseña en ninguna aula. Es la inteligencia de los mensajes en clave, de las señales que tienen una sola frecuencia receptora, de las palabras que suenan como cualquier otra cosa excepto para la persona correcta.</p>
-              <p>Años después, él lo contaría así: <span class="page__italic">"Supe que era para mí porque solo yo tenía el contexto para entenderlo. Era como una ecuación con una sola solución posible, y yo era esa solución."</span></p>
-              <p>Hay en la astronomía un concepto que vendría después a su vida de manera completamente casual —o lo que uno llama casual cuando no quiere admitir que el universo a veces tiene agenda propia. La quinta estrella más brillante del cielo visible desde la Tierra no se llama como cualquier estrella. Se llama Vega. Alpha Lyrae. Está a veinticinco años luz de aquí y brilla cuarenta veces más que nuestro sol.</p>
-              <p>Hay cosas que llevan el nombre correcto desde antes de existir.</p>
-              <p>Un monje que vive en la cima de una montaña —con tecnología Tesla, de todas las cosas, en la cima de una montaña— lo dijo una vez en una carta que llegó de manera inesperada: <span class="page__italic">"No busques la lógica en los nombres. Los nombres no se eligen. Se reconocen."</span></p>
-              <p>Él leyó esa carta y pensó en las escaleras.</p>
-            </div>
-            <div class="page__number">V</div>
-          </div>
-        </div>
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+    }
 
-        <!-- P7: Capítulo V -->
-        <div class="page page--flowers">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Capítulo V</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">Lo que nadie más sabía</h2>
-            <div class="page__text">
-              <p>Hay mensajes que no necesitan firma.</p>
-              <p>No porque sean descuidados, sino exactamente por lo contrario: porque están construidos con tanta precisión que la firma sería redundante. El destinatario correcto los reconoce en el instante en que los ve. Y esa certeza —esa imposibilidad de confundirse— es más poderosa que cualquier nombre escrito al pie.</p>
-              <p>Ella lo sabía.</p>
-              <p>Por eso no firmó.</p>
-              <p>El mensaje que dejó antes de salir de tercero de bachillerato no tenía destinatario visible. Para quien lo leyera sin el contexto correcto, sería simplemente palabras. Quizás una nota olvidada, quizás algo sin importancia. Nadie le daría una segunda lectura.</p>
-              <p>Pero él sí.</p>
-              <p>Porque él tenía algo que nadie más tenía: el contexto. La memoria exacta de una escalera, de una pregunta lanzada al aire sin demasiado plan, de una respuesta que no prometía nada concreto y sin embargo cumplió. Tenía la secuencia completa, desde el primer momento hasta ese último mensaje, y esa secuencia era la llave.</p>
-              <p class="page__italic">Solo el chico que había pedido un libro sabía que era para él.</p>
-              <p>Eso es lo que hace que una conexión sea real y no una ilusión: que no necesite explicarse. Que funcione en silencio, entre dos personas, sin necesitar la validación de nadie más. Que exista en esa frecuencia particular donde solo dos sintonías específicas se encuentran, y todas las demás pasan de largo sin escuchar nada.</p>
-              <p>El mundo entero pasó de largo.</p>
-              <p>Él escuchó.</p>
-            </div>
-            <div class="page__number">VI</div>
-          </div>
-        </div>
+    function drawStars(now) {
+        const elapsed = now * 0.001;
+        const reveal = Math.min(1, Math.max(0, (now - starsVisibleAt) / 2200));
+        const easedReveal = reveal * reveal * (3 - 2 * reveal);
 
-        <!-- P8: Epílogo -->
-        <div class="page page--epilogue">
-          <div class="page-content paper">
-            <div class="page__chapter-num">Epílogo</div>
-            <div class="page__ornament">✦ ─────── ✦</div>
-            <h2 class="page__chapter-title">La pregunta que no tiene respuesta</h2>
-            <p style="text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 0.8rem; color: var(--red-ink); margin-top: -0.5rem; margin-bottom: 0.5rem">(Y que por eso es la única que vale la pena hacer)</p>
-            <div class="page__text">
-              <p>Hay historias que no terminan.</p>
-              <p>No porque estén mal escritas, ni porque les falte algo. Sino porque son de ese tipo de historias que eligen quedarse abiertas, como una ventana que nadie cierra del todo porque el aire que entra vale más que la comodidad del cierre.</p>
-              <p>Esta es una de esas.</p>
-              <p>Termina aquí, en estas páginas, con estas palabras. Pero la pregunta de fondo no termina. La pregunta de fondo es la que se queda, la que aparece en los momentos inesperados, cuando uno está haciendo algo completamente ordinario y de repente, sin que nada lo justifique, regresa.</p>
-              <p class="page__italic">¿Qué hubiera pasado si él hubiera tomado la otra escalera?</p>
-              <p>¿La del ala norte, la que nadie usaba? ¿Si hubiera salido treinta segundos antes o treinta segundos después? ¿Si ella no hubiera cumplido, si el libro nunca hubiera llegado, si el mensaje no hubiera existido?</p>
-              <p>¿Existiría esta historia?</p>
-              <p>No lo sabemos.</p>
-              <p>Y esa es, quizás, la mejor parte.</p>
-              <p>Porque significa que en algún punto de esa mañana —con la luz oblicua de invierno convirtiendo el polvo en algo casi hermoso, con los pasos de cientos de estudiantes resonando en las paredes del colegio— alguien tomó la decisión correcta sin saber que lo era.</p>
-              <p>Alguien se detuvo en las escaleras.</p>
-              <p>Y preguntó por un libro.</p>
-            </div>
-            <div class="page__final-signature">
-              <div class="page__ornament">✦ ─────── ✦</div>
-              <p class="final-name">Paola Vega</p>
-              <p class="final-star">α Lyrae · La quinta más brillante</p>
-              <p class="final-date">21 de Marzo · Día de las Flores Amarillas</p>
-              <div class="final-flowers">✿ ✦ ✿ ✦ ✿</div>
-            </div>
-            <div class="page__number">VII</div>
-          </div>
-        </div>
+        for (const star of stars) {
+            const twinkle = 0.62 + 0.38 * Math.sin(elapsed * star.twinkleSpeed + star.twinklePhase);
+            const alpha = star.baseAlpha * twinkle * easedReveal;
+            const sizePulse = 0.88 + 0.12 * Math.sin(elapsed * (star.twinkleSpeed * 0.6) + star.twinklePhase * 1.7);
+            const radius = star.radius * sizePulse;
 
-        <!-- P9: Blank page -->
-        <div class="page">
-          <div class="page-content paper">
-            <div class="page__number">VIII</div>
-          </div>
-        </div>
+            star.x = wrapCoordinate(star.x + star.driftX, width);
+            star.y = wrapCoordinate(star.y + star.driftY, height);
 
-        <!-- P10: Back Cover Inside (Endpaper) -->
-        <div class="page page-cover page-cover-bottom" data-density="hard">
-          <div class="page-content endpaper">
-            <div class="endpaper__pattern"></div>
-          </div>
-        </div>
+            context.save();
+            context.globalAlpha = alpha;
+            context.fillStyle = '#ffffff';
+            if (star.blur > 0) {
+                context.shadowColor = 'rgba(255,255,255,0.9)';
+                context.shadowBlur = star.blur * 8;
+            }
+            context.beginPath();
+            context.arc(star.x, star.y, radius, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+        }
+    }
 
-        <!-- P11: Back Cover Outside -->
-        <div class="page page-cover page-cover-bottom" data-density="hard">
-          <div class="page-content book__cover-back">
-            <div class="cover__cloth"></div>
-            <div class="cover__frame"></div>
-          </div>
-        </div>
+    function animate(now) {
+        drawBackground();
+        drawStars(now);
+        requestAnimationFrame(animate);
+    }
 
-      </div><!-- /flipBook -->
-    </div><!-- /book -->
+    function tryPlayAudio() {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+                // Si el navegador bloquea la reproducción automática, se reintenta al primer gesto del usuario.
+            });
+        }
+    }
 
-    <!-- Page navigation (hidden until book opens) -->
-    <div class="page-nav" id="pageNav">
-      <button class="page-nav__btn page-nav__btn--prev" id="prevBtn" aria-label="Página anterior">‹</button>
-      <div class="page-nav__counter">
-        <span id="currentPage">-</span> / <span id="totalPages">-</span>
-      </div>
-      <button class="page-nav__btn page-nav__btn--next" id="nextBtn" aria-label="Página siguiente">›</button>
-    </div>
+    resize();
+    requestAnimationFrame(animate);
 
-    <!-- Page indicator (top right) -->
-    <div class="page-indicator" id="pageIndicator">
-      <span id="pageTitle"></span>
-    </div>
+    window.addEventListener('resize', resize, { passive: true });
 
-  </div><!-- /book-scene -->
+    // Arranque silencioso para cumplir las políticas de autoplay y liberar el sonido después.
+    tryPlayAudio();
 
-  <!-- Load page-flip library -->
-  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
-  <!-- Our scripts -->
-  <script src="src/js/main.js"></script>
-  <script src="src/js/script.js"></script>
+    setTimeout(() => {
+        if (performance.now() >= starsVisibleAt) {
+            body.classList.add('stars-visible');
+        }
+    }, 2000);
+
+    setTimeout(() => {
+        if (performance.now() >= titleVisibleAt) {
+            title.classList.add('visible');
+            audio.muted = false;
+            tryPlayAudio();
+        }
+    }, 4000);
+})();
+</script>
 </body>
 </html>
